@@ -65,6 +65,7 @@ alengo_http_cache:
         enabled: true
         # deny_list: ['utm_[a-z]+', 'gclid', ...]   # defaults to the built-in tracking list
         # allow_list: []
+        # path_allow_list: {}                        # path regex => parameter patterns kept on matching paths
     cta_interests:
         enabled: true
         cookie_name: cta_interests
@@ -73,6 +74,34 @@ alengo_http_cache:
         enabled: true
         cookie_name: cta_referer
 ```
+
+### Allow-list mode (strip every unknown parameter)
+
+With the deny list only known tracking parameters are removed: any other parameter (`?x=1`, `?x=2`, …) still becomes
+part of the cache key, so every random value means a new cache entry and a full render. An empty deny list removes
+**every** parameter, except those kept by
+
+- `allow_list`: parameter-name patterns kept on every path,
+- `path_allow_list`: a path regex (matched against the path info, brace delimiters like Symfony routes, so `{2}` and
+  `#` need no escaping) => the parameter-name patterns kept on matching paths. Patterns of all matching paths are
+  combined; `.*` keeps every parameter of a path (e.g. endpoints that are never cached, like an OAuth authorize route).
+
+```yaml
+alengo_http_cache:
+    strip_query_parameters:
+        deny_list: []
+        path_allow_list:
+            '^/[a-z]{2}/search(\.[a-z]+)?$': ['q']        # the search term on the search page only
+            '^/media/[0-9]+/download/': ['v', 'inline']   # media downloads
+            '^/authorize$': ['.*']                        # OAuth, never cached
+```
+
+Inventory the parameters your website reads on the server (controllers, Twig `app.request.query`, resolvers like the
+smart content pagination) before switching: a parameter that is not kept never reaches the application. Parameters read
+only by JavaScript (`location.search`) are unaffected, the URL in the browser is not changed.
+
+Only GET and HEAD requests are filtered (in both modes): no other request is answered from the cache, so a form POST
+keeps all its query parameters.
 
 Each subscriber can be switched off with `enabled: false`. The resolved cookie names are also
 exposed as the container parameters `alengo_http_cache.cta_interests.cookie_name` and

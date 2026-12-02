@@ -49,6 +49,7 @@ final class CacheKernelConfigurator
             $dispatcher->addSubscriber(new StripQueryParametersSubscriber(
                 $this->stringList($strip['deny_list'] ?? null) ?? StripQueryParametersSubscriber::DEFAULT_DENY_LIST,
                 $this->stringList($strip['allow_list'] ?? null) ?? [],
+                $this->pathAllowList($strip['path_allow_list'] ?? null),
             ));
         }
 
@@ -136,6 +137,26 @@ final class CacheKernelConfigurator
     private function string(mixed $value, string $default): string
     {
         return \is_string($value) && '' !== $value ? $value : $default;
+    }
+
+    /**
+     * @return array<string, list<string>> path regex => parameter-name patterns (unusable entries are skipped)
+     */
+    private function pathAllowList(mixed $value): array
+    {
+        if (!\is_array($value)) {
+            return [];
+        }
+
+        $pathAllowList = [];
+        foreach ($value as $path => $patterns) {
+            $list = $this->stringList($patterns);
+            if (\is_string($path) && '' !== $path && null !== $list) {
+                $pathAllowList[$path] = $list;
+            }
+        }
+
+        return $pathAllowList;
     }
 
     /**
