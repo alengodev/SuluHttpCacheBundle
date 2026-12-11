@@ -42,6 +42,8 @@ final class NamePatternMatcher
             return null;
         }
 
-        return '/^(?:' . \implode(')$|^(?:', $valid) . ')$/i';
+        // \A…\z with "s": the whole name must match, also when it contains a newline ("." and "$" stop at one
+        // otherwise, so "a%0Ab" would slip past a ".*" pattern and "v%0A" would pass as "v").
+        return '/\A(?:' . \implode(')\z|\A(?:', $valid) . ')\z/is';
     }
 }
