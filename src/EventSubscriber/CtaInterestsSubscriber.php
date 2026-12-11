@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\Response;
  *  - PRE_HANDLE runs at a higher priority than {@see StripQueryParametersSubscriber} so the
  *    tracking params are read *before* that subscriber strips them from the request.
  */
-final class CtaInterestsSubscriber implements EventSubscriberInterface
+final readonly class CtaInterestsSubscriber implements EventSubscriberInterface
 {
     public const DEFAULT_COOKIE_NAME = 'cta_interests';
 
@@ -98,8 +98,8 @@ final class CtaInterestsSubscriber implements EventSubscriberInterface
      * @param list<string> $allowList parameter-name patterns whose presence triggers the cookie
      */
     public function __construct(
-        private readonly string $cookieName = self::DEFAULT_COOKIE_NAME,
-        private readonly array $allowList = self::DEFAULT_ALLOW_LIST,
+        private string $cookieName = self::DEFAULT_COOKIE_NAME,
+        private array $allowList = self::DEFAULT_ALLOW_LIST,
     ) {
     }
 

@@ -29,7 +29,7 @@ use Symfony\Component\HttpFoundation\Response;
  * (which would leak one visitor's referer to the next). It therefore runs only behind the
  * caching proxy, not on a bare dev kernel.
  */
-final class CtaRefererSubscriber implements EventSubscriberInterface
+final readonly class CtaRefererSubscriber implements EventSubscriberInterface
 {
     public const DEFAULT_COOKIE_NAME = 'cta_referer';
 
@@ -39,7 +39,7 @@ final class CtaRefererSubscriber implements EventSubscriberInterface
     public const MAX_LENGTH = 255;
 
     public function __construct(
-        private readonly string $cookieName = self::DEFAULT_COOKIE_NAME,
+        private string $cookieName = self::DEFAULT_COOKIE_NAME,
     ) {
     }
 
@@ -64,7 +64,7 @@ final class CtaRefererSubscriber implements EventSubscriberInterface
         $referer = $request->headers->get('referer');
 
         if (null !== $referer && '' !== $referer && $this->isExternalReferer($request, $referer)) {
-            $request->attributes->set('referer', self::page($referer));
+            $request->attributes->set('referer', $this->page($referer));
         }
     }
 
@@ -85,7 +85,7 @@ final class CtaRefererSubscriber implements EventSubscriberInterface
      * The referring page without query and fragment: they may hold search terms or tokens of the foreign site, and
      * the value is stored with form submissions and mailed. Shortened to MAX_LENGTH.
      */
-    private static function page(string $referer): string
+    private function page(string $referer): string
     {
         return \substr((string) \preg_replace('/[?#].*$/s', '', $referer), 0, self::MAX_LENGTH);
     }

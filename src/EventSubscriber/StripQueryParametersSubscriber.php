@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\Request;
  * matching its regex (e.g. the search term on the search page only, `.*` keeps all parameters
  * of a path). Only GET and HEAD requests are filtered: no other request is answered from the cache.
  */
-final class StripQueryParametersSubscriber implements EventSubscriberInterface
+final readonly class StripQueryParametersSubscriber implements EventSubscriberInterface
 {
     /** @var list<string> */
     public const DEFAULT_DENY_LIST = [
@@ -88,9 +88,9 @@ final class StripQueryParametersSubscriber implements EventSubscriberInterface
      *                                                   patterns to keep on matching paths even when denied
      */
     public function __construct(
-        private readonly array $denyList = self::DEFAULT_DENY_LIST,
-        private readonly array $allowList = [],
-        private readonly array $pathAllowList = [],
+        private array $denyList = self::DEFAULT_DENY_LIST,
+        private array $allowList = [],
+        private array $pathAllowList = [],
     ) {
     }
 
